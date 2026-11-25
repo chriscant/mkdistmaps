@@ -17,13 +17,14 @@
     "url": "https://github.com/chriscant/mkdistmaps.git"
   },
   "comments": {
+    "overrides": "remove overrides section when jest glob dependencies fixed",
     "onetest": "node --experimental-vm-modules node_modules/jest/bin/jest.js -t 'GB GRID REFS #3' 2>t.txt",
     "main": "mkdistmaps.js"
   },
   "dependencies": {
     "fast-csv": "^5.0.0",
     "filecompare": "1.0.4",
-    "glob": "^14.0.3",
+    "glob": "^14.0.4",
     "lodash": "^4.17.23",
     "moment": "^2.29.4",
     "pureimage": "^0.5.0",
@@ -33,5 +34,9 @@
   },
   "devDependencies": {
     "jest": "^30.2.0"
+  },
+  "overrides": {
+    "glob": "^14.0.4",
+    "minimatch": "^11.0.5"
   }
 }
