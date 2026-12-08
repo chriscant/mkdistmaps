@@ -148,6 +148,8 @@ let taxonLookupName = false
 let taxonLookupExtra = false
 let taxonLookupCurrent = false
 
+const filterLookup = []
+
 const propertiesLookup = []
 let propertiesLookupName = false
 const speciesNotMatchedToProperties = []
@@ -434,6 +436,34 @@ export async function run (argv) {
         console.log('Incomplete taxon setup')
         taxonLookup.length = 0 // Clear array
       }
+    }
+
+    // Read optional filter lookups in one or more CSVs
+    if (config.filter && ('csv' in config.filter) && ('lookup' in config.filter)) {
+
+      const files = glob.sync(config.filter.csv)
+      const filterRows = []
+      for (const file of files) {
+        const readFilters = new Promise((resolve, reject) => {
+          fs.createReadStream(path.resolve(__dirname, file), { encoding: 'utf8' })
+            .pipe(csv.parse({ headers: true }))
+            .on('data', row => {
+              filterRows.push(row)
+            })
+            .on('end', function (rowCount) {
+              resolve()
+            })
+        })
+        await readFilters
+      }
+      const filterLookupName = config.filter.lookup
+      for (const filterRow of filterRows) {
+        const filter = filterRow[filterLookupName].trim()
+        if (filter && filter.length > 0) {
+          filterLookup.push(filter)
+        }
+      }
+      console.log('Read filter lookup: ', filterLookup.length)
     }
 
     /// //////////////
@@ -789,6 +819,14 @@ function processLine (file, row, fileSpecieses) {
     empties++
     // console.log("Empty", records, JSON.stringify(row))
     return
+  }
+
+  if (filterLookup) {
+    if (!filterLookup.includes(TaxonName)) {
+      // console.log("Reject", TaxonName)
+      return
+    }
+    // console.log("Allow", TaxonName)
   }
 
   if (translateFrom.length > 0) {
