@@ -20,6 +20,7 @@
     "overrides": "remove overrides section when jest glob dependencies fixed",
     "onetest": "node --experimental-vm-modules node_modules/jest/bin/jest.js -t 'GB GRID REFS #3' 2>t.txt",
     "test3": "-i is equivalent to jest --runInBand",
+    "experimental": "https://stackoverflow.com/questions/74069138/node-js-experimental-vm-modules-command-line-option-vs-type-module-in-pac",
     "main": "mkdistmaps.js"
   },
   "dependencies": {
