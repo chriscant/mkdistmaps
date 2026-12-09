@@ -14,6 +14,7 @@ jobs:
       - run: node -v; npm -v
       - run: npm install jest
       - run: mkdir tests/output
+      - run: mkdir tests/output2
       - run: npm install coveralls
       - run: npm run test
       - run: node node_modules/coveralls/bin/coveralls.js < coverage/lcov.info # .coveralls.yml must contain circleci

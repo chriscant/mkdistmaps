@@ -5,7 +5,7 @@
   "exports": "./mkdistmaps.js",
   "type": "module",
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js -i",
     "test2": "jest",
     "testrel": "node --experimental-vm-modules node_modules/jest/bin/jest.js && coveralls < coverage/lcov.info",
     "standard": "standard mkdistmaps.js geotools2em.js transform.js makerecords.js"
@@ -19,6 +19,7 @@
   "comments": {
     "overrides": "remove overrides section when jest glob dependencies fixed",
     "onetest": "node --experimental-vm-modules node_modules/jest/bin/jest.js -t 'GB GRID REFS #3' 2>t.txt",
+    "test3": "-i is equivalent to jest --runInBand",
     "main": "mkdistmaps.js"
   },
   "dependencies": {
