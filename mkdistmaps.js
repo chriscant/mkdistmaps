@@ -5,7 +5,10 @@
 // ls -m | sed ':a;N;$!ba;s/\n//g' | sed 's/ //g' >../files.txt
 // Remove .geojson and move All_species,All_records, to the start
 
-// TO DO: Use filter Score to add to the totals
+// TODO: Various Filter SSSI counts need fixing:
+// * If any one of 2-or-3 species are present then they should count as one
+// * In some cases, a count of one should be added only if three or more species in a genus are present
+// * the TNTN score is currently NOT used to bump up the score for species where score more than one
 
 import fs from 'fs'
 import { glob } from 'glob'
