@@ -5,6 +5,8 @@
 // ls -m | sed ':a;N;$!ba;s/\n//g' | sed 's/ //g' >../files.txt
 // Remove .geojson and move All_species,All_records, to the start
 
+// TO DO: Use filter Score to add to the totals
+
 import fs from 'fs'
 import { glob } from 'glob'
 import path from 'path'
@@ -148,7 +150,9 @@ let taxonLookupName = false
 let taxonLookupExtra = false
 let taxonLookupCurrent = false
 
-const filterLookup = []
+const filterSpecies = [] // Array of { species, score }
+const filterGenus = [] // Array of genus
+const filterExclude = [] // Array of species
 
 const propertiesLookup = []
 let propertiesLookupName = false
@@ -439,8 +443,7 @@ export async function run (argv) {
     }
 
     // Read optional filter lookups in one or more CSVs
-    if (config.filter && ('csv' in config.filter) && ('lookup' in config.filter)) {
-
+    if (config.filter && ('csv' in config.filter) && ('Species' in config.filter)) {
       const files = glob.sync(config.filter.csv)
       const filterRows = []
       for (const file of files) {
@@ -456,14 +459,32 @@ export async function run (argv) {
         })
         await readFilters
       }
-      const filterLookupName = config.filter.lookup
+      const filterSpeciesName = config.filter.Species
+      const filterGenusName = config.filter.Genus
+      const filterExcludeName = config.filter.Exclude
       for (const filterRow of filterRows) {
-        const filter = filterRow[filterLookupName].trim()
-        if (filter && filter.length > 0) {
-          filterLookup.push(filter)
+        const species = filterRow[filterSpeciesName].trim()
+        let score = 1
+        if (config.filter.Score) {
+          let filterSpeciesScore = filterRow[config.filter.Score]
+          if (filterSpeciesScore) {
+            if (typeof filterSpeciesScore === 'string') filterSpeciesScore = parseInt(filterSpeciesScore)
+            if (typeof filterSpeciesScore === 'number') score = filterSpeciesScore
+          }
+        }
+        if (species && species.length > 0) {
+          filterSpecies.push({ species, score })
+        }
+        const genus = filterRow[filterGenusName].trim()
+        if (genus && genus.length > 0) {
+          filterGenus.push(genus)
+        }
+        const exclude = filterRow[filterExcludeName].trim()
+        if (exclude && exclude.length > 0) {
+          filterExclude.push(exclude)
         }
       }
-      console.log('Read filter lookup: ', filterLookup.length)
+      console.log('Read filter lookup: ', filterSpecies.length, filterGenus.length, filterExclude.length)
     }
 
     /// //////////////
@@ -821,12 +842,32 @@ function processLine (file, row, fileSpecieses) {
     return
   }
 
-  if (filterLookup) {
-    if (!filterLookup.includes(TaxonName)) {
-      // console.log("Reject", TaxonName)
+  if (filterExclude) {
+    if (filterExclude.includes(TaxonName)) {
+      // console.log("Exclude", TaxonName)
       return
     }
-    // console.log("Allow", TaxonName)
+  }
+
+  let genusOK = false
+  if (filterGenus) {
+    const words = TaxonName.split(' ')
+    if (words.length > 0) {
+      if (filterGenus.includes(words[0])) {
+        // console.log('Genus', TaxonName)
+        genusOK = true
+      }
+    }
+  }
+
+  if (!genusOK && filterSpecies) {
+    // Currently the TNTN score is NOT used to bump up the score for species where score more than one
+    const found = filterSpecies.find((fs) => fs.species === TaxonName)
+    if (!found) {
+      // console.log('Reject', TaxonName)
+      return
+    }
+    // console.log('Allow', TaxonName)
   }
 
   if (translateFrom.length > 0) {
