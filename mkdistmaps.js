@@ -478,13 +478,17 @@ export async function run (argv) {
         if (species && species.length > 0) {
           filterSpecies.push({ species, score })
         }
-        const genus = filterRow[filterGenusName].trim()
-        if (genus && genus.length > 0) {
-          filterGenus.push(genus)
+        if (filterGenusName) {
+          const genus = filterRow[filterGenusName].trim()
+          if (genus && genus.length > 0) {
+            filterGenus.push(genus)
+          }
         }
-        const exclude = filterRow[filterExcludeName].trim()
-        if (exclude && exclude.length > 0) {
-          filterExclude.push(exclude)
+        if (filterExcludeName) {
+          const exclude = filterRow[filterExcludeName].trim()
+          if (exclude && exclude.length > 0) {
+            filterExclude.push(exclude)
+          }
         }
       }
       console.log('Read filter lookup: ', filterSpecies.length, filterGenus.length, filterExclude.length)
@@ -863,7 +867,7 @@ function processLine (file, row, fileSpecieses) {
     }
   }
 
-  if (!genusOK && filterSpecies.length > 0) {
+  if (!genusOK && (filterSpecies.length > 0)) {
     // Currently the TNTN score is NOT used to bump up the score for species where score more than one
     const found = filterSpecies.find((fs) => fs.species === TaxonName)
     if (!found) {
