@@ -863,7 +863,7 @@ function processLine (file, row, fileSpecieses) {
     }
   }
 
-  if (!genusOK && filterSpecies) {
+  if (!genusOK && filterSpecies.length > 0) {
     // Currently the TNTN score is NOT used to bump up the score for species where score more than one
     const found = filterSpecies.find((fs) => fs.species === TaxonName)
     if (!found) {
